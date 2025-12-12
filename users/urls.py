@@ -1,7 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from rest_framework.authtoken.views import obtain_auth_token
-from .views import RegisterView, CreateCustomPermissionView,AssignPermissionToGroupView,GroupListCreateView, setup_groups, UserListView , AssignGroupView,GroupPermissionsView
+from .views import RegisterView, CreateCustomPermissionView,AssignPermissionToGroupView,GroupListCreateView, setup_groups, UserListView , AssignGroupView,GroupPermissionsView, UserDetailView
 
 router = DefaultRouter()
 
@@ -16,5 +16,6 @@ urlpatterns = [
     path("groups/assign-permission/", AssignPermissionToGroupView.as_view(), name="assign-permission"),
     path("group-permissions/", GroupPermissionsView.as_view(), name="group-permissions"),
     path("permissions/create", CreateCustomPermissionView.as_view(), name="group-permissions"),
+    path("user/detail/", UserDetailView.as_view(), name="user-detail"),
 
 ]

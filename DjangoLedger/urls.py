@@ -20,6 +20,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/', include('category.urls')),
     path('api/', include('customers.urls')),
     path('api/', include('ledgers.urls')),
     path('api/', include('users.urls')),

@@ -6,37 +6,40 @@ from django.contrib.auth.models import User, Group
 from .serializers import RegisterSerializer, UserSerializer
 from rest_framework.serializers import ModelSerializer
 from django.contrib.auth.models import Group, Permission
-
+from rest_framework.authtoken.models import Token
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.apps import apps
+from rest_framework.permissions import IsAuthenticated
 
-
-from rest_framework import generics, permissions, status
-from rest_framework_simplejwt.tokens import RefreshToken
 
 
 class RegisterView(generics.CreateAPIView):
-    """
-    Public registration endpoint.
-    Returns a JWT refresh + access token along with user data.
-    """
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
 
     def create(self, request, *args, **kwargs):
-        response = super().create(request, *args, **kwargs)
-        user = User.objects.get(username=response.data["username"])
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
 
-        # generate JWT tokens
-        refresh = RefreshToken.for_user(user)
+        # create or get token for this user
+        token, created = Token.objects.get_or_create(user=user)
 
         return Response({
             "user": UserSerializer(user).data,
-            "refresh": str(refresh),
-            "access": str(refresh.access_token),
+            "token": token.key,
         }, status=status.HTTP_201_CREATED)
+
+
+class UserDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        serializer = UserSerializer(user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 @api_view(['POST'])
